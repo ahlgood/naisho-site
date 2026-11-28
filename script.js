@@ -1,6 +1,37 @@
-/* Naisho: carousel dots/arrows + optional beta-update email signup (Kit form 10118748, double opt-in). No trackers, no cookies. */
+/* Naisho: carousel dots/arrows, FAQ hash opener + optional beta-update email signup (Kit form 10151846, double opt-in). No trackers, no cookies. */
 (function () {
   "use strict";
+  var reducedMotion = function () {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+
+  var openDetailsForHash = function (hash) {
+    if (!hash || hash.length < 2) return null;
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (e) { id = hash.slice(1); }
+    var target = document.getElementById(id);
+    if (!target) return null;
+    var d = target.tagName === "DETAILS" ? target : (target.closest ? target.closest("details") : null);
+    if (!d) return null;
+    d.open = true;
+    return d;
+  };
+
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute("href");
+    if (!href || href.length < 2) return;
+    var d = openDetailsForHash(href);
+    if (d) {
+      requestAnimationFrame(function () {
+        d.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+      });
+    }
+  });
+  addEventListener("hashchange", function () { openDetailsForHash(location.hash); });
+  if (location.hash) openDetailsForHash(location.hash);
+
   var track = document.getElementById("track");
   if (track) {
     var slides = [].slice.call(track.querySelectorAll(".slide"));
@@ -13,7 +44,7 @@
     var go = function (i) {
       i = Math.max(0, Math.min(slides.length - 1, i));
       var s = slides[i];
-      track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: reducedMotion() ? "auto" : "smooth" });
     };
     var mark = function () { var k = current(); dots.forEach(function (d, i) { d.setAttribute("aria-current", i === k ? "true" : "false"); }); };
     var t; track.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(mark, 60); }, { passive: true });
